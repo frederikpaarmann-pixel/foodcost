@@ -1,0 +1,22 @@
+{
+  "name": "FoodCost Pro – Gastro Kalkulation",
+  "short_name": "FoodCost Pro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b0e",
+  "theme_color": "#0b0d10",
+  "description": "Gastro-Kalkulation mit Artikelstamm, Preishistorie, Unterrezepten und Kalkulations-Snapshots.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

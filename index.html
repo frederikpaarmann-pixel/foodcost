@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FoodCost Pro">
+<title>FoodCost Pro</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header><div><small>GASTRO-KALKULATION</small><h1>FoodCost Pro</h1></div><button class="round" data-nav="settings">⚙️</button></header>
+<main>
+<section class="page active" id="dashboard">
+  <div class="hero card"><div><small>ARTIKELSTAMM</small><strong id="dashArticles">0</strong><span>Artikel mit Grundpreis</span></div><div class="bubble"><b id="dashRecipes">0</b><span>Rezepte</span></div></div>
+  <div class="kpis">
+    <div class="card kpi"><small>Über Ziel</small><b id="dashCritical">0</b><span>Gerichte prüfen</span></div>
+    <div class="card kpi"><small>Preisänderungen</small><b id="dashChanged">0</b><span>seit Freigabe</span></div>
+    <div class="card kpi"><small>Unterrezepte</small><b id="dashSubs">0</b><span>wiederverwendbar</span></div>
+    <div class="card kpi"><small>Snapshots</small><b id="dashSnaps">0</b><span>freigegeben</span></div>
+  </div>
+  <div class="card section"><small>SCHNELLSTART</small><h2>Was möchtest du tun?</h2>
+    <div class="quick"><button id="quickArticle">＋ Artikel</button><button id="quickRecipe">＋ Rezept</button><button id="quickImport">⇩ CSV</button><button data-nav="changes">⚠ Preise</button></div>
+  </div>
+  <div class="card section"><small>HANDLUNGSBEDARF</small><h2>Was du prüfen solltest</h2><div id="attention"></div></div>
+</section>
+
+<section class="page" id="articles">
+  <div class="title"><div><small>ARTIKELSTAMM</small><h2>Einkaufsartikel & Preise</h2></div><button class="primary" id="addArticle">+ Artikel</button></div>
+  <div class="card toolbar"><input id="articleSearch" placeholder="Artikel, Lieferant, Art.-Nr."><select id="articleFilter"><option value="">Alle</option><option value="kg">kg</option><option value="l">Liter</option><option value="piece">Stück</option></select></div>
+  <div id="articleList" class="stack"></div>
+</section>
+
+<section class="page" id="recipes">
+  <div class="title"><div><small>REZEPTE</small><h2>Gerichte & Unterrezepte</h2></div><button class="primary" id="addRecipe">+ Rezept</button></div>
+  <div class="card toolbar"><input id="recipeSearch" placeholder="Rezept suchen"><select id="recipeFilter"><option value="">Alle</option><option value="dish">Gerichte</option><option value="sub">Unterrezepte</option></select></div>
+  <div id="recipeList" class="stack"></div>
+</section>
+
+<section class="page" id="changes">
+  <div class="title"><div><small>PREISÜBERWACHUNG</small><h2>Was hat sich verändert?</h2></div></div>
+  <div class="kpis three"><div class="card kpi"><small>Betroffene Rezepte</small><b id="affected">0</b></div><div class="card kpi"><small>Teurer</small><b id="up">0</b></div><div class="card kpi"><small>Günstiger</small><b id="down">0</b></div></div>
+  <div id="changeList" class="stack"></div>
+</section>
+
+<section class="page" id="history">
+  <div class="title"><div><small>HISTORIE</small><h2>Freigegebene Kalkulationen</h2></div></div>
+  <div id="snapshotList" class="stack"></div>
+</section>
+
+<section class="page" id="settings">
+  <div class="title"><div><small>EINSTELLUNGEN</small><h2>Kalkulationsgrundlagen</h2></div></div>
+  <div class="card section">
+    <label>Ziel-Wareneinsatz<div class="field"><input id="targetCost" type="number" min="1" max="100" step=".1"><span>%</span></div></label>
+    <label>Standard-Umsatzsteuer<div class="field"><input id="vat" type="number" min="0" max="100" step=".1"><span>%</span></div></label>
+    <button class="primary wide" id="saveSettings">Speichern</button>
+  </div>
+  <div class="card section">
+    <small>DATEN</small><h2>Import & Backup</h2>
+    <button class="secondary wide" id="csvImport">CSV-Artikel importieren</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+    <button class="secondary wide" id="csvTemplate">CSV-Vorlage laden</button>
+    <button class="secondary wide" id="backupExport">Backup exportieren</button>
+    <button class="secondary wide" id="backupImport">Backup importieren</button><input id="backupFile" type="file" accept="application/json" hidden>
+    <button class="danger wide" id="reset">Alle Daten zurücksetzen</button>
+  </div>
+  <div class="card section note"><small>EINHEITENPRINZIP</small><p><b>Gewicht:</b> 1 kg · <b>Flüssigkeit:</b> 1 Liter · <b>Stück:</b> 1 Stück. Im Rezept kannst du trotzdem g, ml, kg, l und Stück eingeben.</p></div>
+</section>
+</main>
+<nav><button class="nav active" data-nav="dashboard">⌂<span>Start</span></button><button class="nav" data-nav="articles">▤<span>Artikel</span></button><button class="nav" data-nav="recipes">◫<span>Rezepte</span></button><button class="nav" data-nav="changes">△<span>Preise</span></button><button class="nav" data-nav="history">◷<span>Historie</span></button></nav>
+</div>
+
+<dialog id="articleDlg"><form id="articleForm" class="modal">
+<div class="modalhead"><div><small>ARTIKEL</small><h2 id="articleDlgTitle">Artikel anlegen</h2></div><button type="button" class="round close" data-close="articleDlg">✕</button></div>
+<input id="articleId" type="hidden">
+<label>Bezeichnung<input id="articleName" required placeholder="z. B. Schweineschnitzel"></label>
+<div class="cols"><label>Lieferant<input id="supplier" placeholder="Transgourmet"></label><label>Artikelnummer<input id="supplierNo"></label></div>
+<label>Basiseinheit<select id="baseUnit"><option value="kg">1 kg</option><option value="l">1 Liter</option><option value="piece">1 Stück</option></select></label>
+<div class="subbox"><small>EINKAUFSGEBINDE</small><div class="cols3"><label>Anzahl<input id="packCount" type="number" min=".001" step=".001" value="1"></label><label>Inhalt je Einheit<input id="packSize" type="number" min=".001" step=".001" value="1"></label><label>Einheit<select id="packUnit"><option value="kg">kg</option><option value="g">g</option><option value="l">l</option><option value="ml">ml</option><option value="piece">Stück</option></select></label></div><p class="hint">30 × 160 g = Anzahl 30, Inhalt 160, Einheit g.</p></div>
+<div class="cols"><label>Gebindepreis<div class="field"><input id="packPrice" type="number" min="0" step=".001" required><span>€</span></div></label><label>Preisstand<input id="priceDate" type="date" required></label></div>
+<div class="calc"><span>Grundpreis</span><b id="basePreview">–</b></div>
+<label>Ausbeute / nutzbarer Anteil<div class="field"><input id="yieldPct" type="number" min="1" max="100" step=".1" value="100"><span>%</span></div></label>
+<div class="actions"><button type="button" class="secondary close" data-close="articleDlg">Abbrechen</button><button class="primary">Speichern</button></div>
+</form></dialog>
+
+<dialog id="priceDlg"><form id="priceForm" class="modal">
+<div class="modalhead"><div><small>PREIS AKTUALISIEREN</small><h2 id="priceTitle"></h2></div><button type="button" class="round close" data-close="priceDlg">✕</button></div>
+<input id="priceArticleId" type="hidden"><label>Neuer Gebindepreis<div class="field"><input id="newPackPrice" type="number" min="0" step=".001" required><span>€</span></div></label><label>Gültig ab<input id="newPriceDate" type="date" required></label><label>Notiz<input id="newPriceNote" placeholder="z. B. Ordersatz September"></label><div class="calc"><span>Neuer Grundpreis</span><b id="newBasePreview">–</b></div><div class="actions"><button type="button" class="secondary close" data-close="priceDlg">Abbrechen</button><button class="primary">Übernehmen</button></div>
+</form></dialog>
+
+<dialog id="recipeDlg"><form id="recipeForm" class="modal large">
+<div class="modalhead"><div><small>REZEPTUR</small><h2 id="recipeDlgTitle">Rezept anlegen</h2></div><button type="button" class="round close" data-close="recipeDlg">✕</button></div>
+<input id="recipeId" type="hidden"><div class="cols"><label>Name<input id="recipeName" required></label><label>Typ<select id="recipeType"><option value="dish">Gericht</option><option value="sub">Unterrezept</option></select></label></div>
+<div class="cols"><label>Grundmenge<input id="yieldQty" type="number" min=".001" step=".001" value="1"></label><label>Ausgabeeinheit<select id="yieldUnit"><option value="portion">Portion(en)</option><option value="kg">kg</option><option value="l">Liter</option><option value="piece">Stück</option></select></label></div>
+<div class="cols dishfields"><label>Verkaufspreis brutto<div class="field"><input id="salePrice" type="number" min="0" step=".01"><span>€</span></div></label><label>Ziel-Wareneinsatz<div class="field"><input id="recipeTarget" type="number" min="1" max="100" step=".1"><span>%</span></div></label></div>
+<div class="modalhead inghead"><div><small>BESTANDTEILE</small><h2>Artikel & Unterrezepte</h2></div><button type="button" class="secondary" id="addIngredient">+ Bestandteil</button></div><div id="ingredients"></div>
+<div class="preview"><div><span>Gesamtkosten</span><b id="totalPreview">0,00 €</b></div><div><span>Kosten je Einheit</span><b id="unitPreview">0,00 €</b></div><div class="dishfields"><span>Wareneinsatz</span><b id="ratePreview">–</b></div><div class="dishfields"><span>Empf. Brutto-VK</span><b id="recommendPreview">–</b></div></div>
+<label>Notiz<textarea id="recipeNote" rows="2"></textarea></label>
+<div class="actions"><button type="button" class="secondary close" data-close="recipeDlg">Abbrechen</button><button class="primary">Rezept speichern</button></div>
+</form></dialog>
+
+<dialog id="detailDlg"><div class="modal large"><div class="modalhead"><div><small id="detailKind">DETAIL</small><h2 id="detailTitle"></h2></div><button class="round close" data-close="detailDlg">✕</button></div><div id="detailBody"></div></div></dialog>
+<dialog id="snapshotDlg"><div class="modal large"><div class="modalhead"><div><small>FREIGEGEBENE KALKULATION</small><h2 id="snapTitle"></h2></div><button class="round close" data-close="snapshotDlg">✕</button></div><div id="snapBody"></div></div></dialog>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
